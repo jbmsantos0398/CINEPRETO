@@ -1,0 +1,216 @@
+<meta charset="utf-8"><!DOCTYPE html><html lang="pt-br">
+<head><title>CINE PRETO</title>
+<link rel="sortcut icon" href="https://jbmsantos0398.github.io/SOBRE-MIM/Santos.jpg" type="image/gif" /><!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cine Preto</title>
+<meta name="claude:search" content="Catálogo de filmes com fundo preto e busca fixa no topo. Permite procurar por nome ou categoria, filtrar por gênero e abrir o vídeo. Ao tocar num filme abre o vídeo do YouTube dentro do próprio site. Os filmes são exemplos fictícios.">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;color:#fff;font:19px/1.5 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:#000;border-bottom:1px solid #333;padding:14px 16px}
+.wrap{max-width:1100px;margin:auto}
+h1{font-size:28px;margin-bottom:8px}
+input,button{font:inherit;color:#fff;background:#111;border:1px solid #444;border-radius:8px}
+input{width:100%;padding:12px 14px}
+#busca{background:#c00;border-color:#f44}
+#busca::placeholder{color:#fff}
+input:focus,button:focus-visible,.filme:focus-visible{outline:2px solid #fff}
+nav{position:fixed;top:0;bottom:0;left:0;z-index:3;width:230px;overflow-y:auto;background:#0a3d91;border-right:1px solid #2f6fd0;padding:16px 12px;display:flex;flex-direction:column;gap:8px}
+nav h2{font-size:22px}
+nav button{background:#1456c4;border-color:#4a86e0;padding:8px 14px;cursor:pointer;text-align:left;flex-shrink:0}
+nav button[aria-pressed=true]{background:#fff;color:#000}
+.topo{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.topo h1{margin:0;white-space:nowrap}
+#relogio{margin-left:auto;text-align:right;line-height:1.2;font-variant-numeric:tabular-nums}
+#relogio span{display:block}
+@media(max-width:420px){.topo{gap:8px}.topo h1{font-size:22px}}
+#abrir,#fundo{display:none}
+#abrir{font-size:34px;line-height:1;min-width:58px;height:58px;flex-shrink:0;cursor:pointer}
+body{padding-left:230px}
+@media(max-width:700px){
+body{padding-left:0}
+#abrir{display:block}
+nav{visibility:hidden;transform:translateX(-100%);transition:.2s}
+body.menu nav{visibility:visible;transform:none}
+body.menu #fundo{display:block;position:fixed;inset:0;z-index:2;background:#000a}
+}
+main{padding:20px 16px}
+#grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+.filme{color:#fff;text-decoration:none;background:#111;border:2px solid #22b14c;border-radius:8px;display:flex;flex-direction:column;align-items:stretch;padding:0;overflow:hidden;text-align:left;cursor:pointer}
+.capa{position:relative;overflow:hidden;aspect-ratio:2/3;display:flex;align-items:center;justify-content:center;font-size:40px}
+.capa img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.info{flex:1;background:#0f6b2a;padding:6px 8px;line-height:1.3;overflow-wrap:anywhere}
+.info small{display:block;color:#d6f5dd;font-size:19px}
+#modal{position:fixed;inset:0;z-index:10;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;outline:0}
+#modal[hidden]{display:none}
+iframe{width:100%;height:100%;border:0}
+iframe[hidden]{display:none}
+/* celular em pé: gira o vídeo para ocupar a tela toda */
+@media(orientation:portrait) and (pointer:coarse){
+#modal iframe{position:absolute;top:50%;left:50%;width:100vh;width:100dvh;height:100vw;height:100dvw;transform:translate(-50%,-50%) rotate(90deg)}
+}
+#aviso{padding:20px;text-align:center}
+#aviso a{color:#fff}
+#idade{margin:auto;width:calc(100% - 32px);max-width:420px;background:#111;color:#fff;border:2px solid #c00;border-radius:12px;padding:20px}
+#idade::backdrop{background:#000}
+#idade label{display:block;margin:14px 0 6px}
+#nascimento{width:100%;padding:10px;color-scheme:dark}
+#idade button{margin-top:12px;padding:6px 18px;cursor:pointer}
+#vazio{color:#aaa;text-align:center;padding:40px}
+</style>
+</head>
+<body>
+<nav id="menu" aria-label="Menu lateral"><h2>Gêneros</h2></nav>
+<div id="fundo"></div>
+<header><div class="wrap">
+  <div class="topo"><button id="abrir" aria-label="Abrir menu" aria-controls="menu">☰</button><h1>🎬 Cine Preto</h1><div id="relogio"><span id="hora"></span><span id="data"></span></div></div>
+  <input id="busca" type="search" placeholder="Buscar filme ou categoria..." aria-label="Buscar filme ou categoria">
+</div></header>
+<main class="wrap">
+  <div id="grade"></div>
+  <p id="vazio" hidden>Nenhum filme encontrado.</p>
+</main>
+<dialog id="idade" aria-labelledby="idade-titulo">
+  <form id="idade-form">
+    <h2 id="idade-titulo">🔞 Proibido para menores de 21 anos</h2>
+    <label for="nascimento">Sua data de nascimento</label>
+    <input id="nascimento" type="date" required>
+    <p id="idade-erro" role="alert"></p>
+    <button>Entrar</button> <button type="button" id="voltar">Voltar</button>
+  </form>
+</dialog>
+<div id="modal" role="dialog" aria-modal="true" aria-label="Vídeo" tabindex="-1" hidden><iframe id="yt" title="Player do YouTube" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe><p id="aviso" hidden></p></div>
+<script>
+// Cada categoria fica na sua pasta, em categorias/nome/filmes.js
+const filmes = [];
+function categoria(nome, pasta, lista){
+  for(const [t,a,icone,h,s,video,capa] of lista) filmes.push([t,nome,a,icone,h,s,video,capa]);
+}
+</script>
+<script src="categorias/ficcao/filmes.js"></script>
+<script src="categorias/suspense/filmes.js"></script>
+<script src="categorias/comedia/filmes.js"></script>
+<script src="categorias/drama/filmes.js"></script>
+<script src="categorias/acao/filmes.js"></script>
+<script src="categorias/terror/filmes.js"></script>
+<script src="categorias/animacao/filmes.js"></script>
+<script src="categorias/romance/filmes.js"></script>
+<script src="categorias/adulto/filmes.js"></script>
+<script src="categorias/aventura/filmes.js"></script>
+<script src="categorias/fantasia/filmes.js"></script>
+<script src="categorias/misterio/filmes.js"></script>
+<script src="categorias/policial/filmes.js"></script>
+<script src="categorias/crime/filmes.js"></script>
+<script src="categorias/guerra/filmes.js"></script>
+<script src="categorias/faroeste/filmes.js"></script>
+<script src="categorias/musical/filmes.js"></script>
+<script src="categorias/documentario/filmes.js"></script>
+<script src="categorias/biografia/filmes.js"></script>
+<script src="categorias/historia/filmes.js"></script>
+<script src="categorias/familia/filmes.js"></script>
+<script src="categorias/infantil/filmes.js"></script>
+<script src="categorias/anime/filmes.js"></script>
+<script src="categorias/super-herois/filmes.js"></script>
+<script src="categorias/esporte/filmes.js"></script>
+<script src="categorias/desastre/filmes.js"></script>
+<script src="categorias/classicos/filmes.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const alfabetica = (a,b) => a.localeCompare(b,"pt-BR");
+filmes.sort((a,b) => alfabetica(a[0],b[0]));
+const limpa = s => s.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+let genero = "Todos";
+const ADULTO = "Adulto 21+";
+let liberado = false;
+function el(tag, classe, texto){const e=document.createElement(tag);e.className=classe;e.textContent=texto;return e}
+let linkAtual = "";
+// Um iframe novo a cada vídeo: assim o "voltar" fecha o player em vez de voltar dentro dele
+function trocarPlayer(src){
+  const f=$("yt").cloneNode(); f.removeAttribute("src"); f.hidden=false;
+  if(src) f.src=src;
+  $("yt").replaceWith(f);
+}
+function avisar(texto){
+  const p=$("aviso"), a=el("a","","Abrir no YouTube");
+  a.href=linkAtual; a.target="_blank"; a.rel="noopener";
+  trocarPlayer(); $("yt").hidden=true;
+  p.hidden=false; p.textContent=texto+" "; p.append(a);
+}
+function tocar(url){
+  if(!url) return;
+  const id=url.match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/)?.[1];
+  linkAtual=url; $("aviso").hidden=true; $("yt").hidden=false;
+  const m=$("modal");
+  m.hidden=false; m.focus();
+  m.requestFullscreen?.().catch(()=>{});
+  try{history.pushState({video:1},"")}catch{}
+  if(location.protocol==="file:") return avisar("Para o vídeo tocar aqui dentro, o site precisa estar hospedado.");
+  if(!id) return avisar("Este link não é um vídeo do YouTube.");
+  trocarPlayer(`https://www.youtube.com/embed/${id}?autoplay=1&playsinline=1&rel=0`);
+}
+document.addEventListener("securitypolicyviolation",e=>{
+  if(/frame|child/.test(e.effectiveDirective) && !$("modal").hidden) avisar("Este endereço bloqueia o player do YouTube.");
+});
+function mostrar(){
+  const q = limpa($("busca").value.trim());
+  const lista = filmes.filter(f => (genero==="Todos"?f[1]!==ADULTO:f[1]===genero) && (limpa(f[0]).includes(q)||limpa(f[1]).includes(q)));
+  $("grade").replaceChildren(...lista.map(([t,g,a,icone,h,s,video,capa])=>{
+    const b=el("a","filme",""), c=el("div","capa",icone), i=el("div","info",t);
+    c.style.background=`linear-gradient(160deg,#1b9e3e,#06381a)`;
+    if(capa){const img=el("img","","");img.alt="";img.loading="lazy";img.onerror=()=>img.remove();img.src=capa;c.append(img)}
+    i.append(el("small","",`${g} · ${a}`)); b.append(c,i);
+    b.href=video||"#"; b.onclick=e=>{e.preventDefault();tocar(video)};
+    return b;
+  }));
+  $("vazio").hidden = lista.length>0;
+}
+$("menu").append(...["Todos",...[...new Set(filmes.map(f=>f[1]))].filter(g=>g!==ADULTO).sort(alfabetica), ADULTO].map(g=>{
+  const b=el("button","",(g==="Todos"?"🎞️ ":g===ADULTO?"🔞 ":"📁 ")+g); b.setAttribute("aria-pressed",g===genero);
+  b.onclick=()=>{
+    document.body.classList.remove("menu");
+    if(g===ADULTO && !liberado){$("idade-erro").textContent="";$("idade").showModal();return}
+    escolher(g);
+  };
+  return b;
+}));
+// Sem botão de fechar: sai pelo "voltar" do aparelho, pela tecla Esc ou ao sair da tela inteira
+function fechar(){
+  const m=$("modal"); if(m.hidden) return;
+  m.hidden=true; trocarPlayer();
+  if(document.fullscreenElement) document.exitFullscreen().catch(()=>{});
+  if(history.state?.video) history.back();
+}
+addEventListener("popstate",fechar);
+addEventListener("keydown",e=>{if(e.key==="Escape")fechar()});
+document.addEventListener("fullscreenchange",()=>{if(!document.fullscreenElement)fechar()});
+$("modal").addEventListener("click",e=>{if(!$("aviso").hidden&&!e.target.closest("a"))fechar()});
+function escolher(g){
+  genero=g;
+  $("menu").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.textContent.endsWith(" "+g)));
+  mostrar();
+}
+$("voltar").onclick=()=>$("idade").close();
+$("idade-form").addEventListener("submit",e=>{
+  e.preventDefault();
+  const n=new Date($("nascimento").value+"T00:00:00"), limite=new Date();
+  limite.setFullYear(limite.getFullYear()-21);
+  if(!(n<=limite) || n.getFullYear()<1900){$("idade-erro").textContent="Acesso negado: é preciso ter 21 anos ou mais.";return}
+  liberado=true; $("idade").close(); escolher(ADULTO);
+});
+$("abrir").onclick=()=>document.body.classList.add("menu");
+$("fundo").onclick=()=>document.body.classList.remove("menu");
+addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("menu")});
+function relogio(){
+  const d=new Date();
+  $("hora").textContent=d.toLocaleTimeString("pt-BR");
+  $("data").textContent=d.toLocaleDateString("pt-BR");
+}
+relogio(); setInterval(relogio,1000);
+$("busca").addEventListener("input",mostrar);
+mostrar();
+</script>
+</body>
+</html>
